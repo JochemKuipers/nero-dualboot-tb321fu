@@ -4,6 +4,13 @@ Unofficial dual-boot of **stock ZUI Android** (slot A) and **Nero Debian** (slot
 
 > **Risk:** rewrites the GPT and erases Android user data when you split. Keep a full stock backup and a working **Lenovo Software Fix / 9008** path before you start.
 
+## Nero image
+
+- Download: [Google Drive](https://drive.google.com/file/d/1LChH5eKeH34e56zkGqkU0Khnf54eA38W/view?usp=sharing)
+- Original post: [t.me/haloroms/280](https://t.me/haloroms/280)
+
+This kit does **not** redistribute Nero; grab the zip from the links above, then add `debian_esp.img` for dual-boot (see below).
+
 ## What you get
 
 | Piece | Role |
