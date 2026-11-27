@@ -91,6 +91,41 @@ boot_b       → Nero UEFI boot.img
 - **Autorotate:** +90° SensorProxy map for Kirby
 - **Switchers:** `y700-slotctl`, mark-boot-successful, Reboot to Android
 
+## FAQ
+
+**Will LTBox / Lenovo Software Fix / 9008 remove Debian?**  
+Yes. Those restore the **stock GPT** and factory images, so `debian_esp` / `debian_root` disappear and `userdata` is full Android again. Reinstall dual-boot afterward if you want Nero back. Keep Software Fix as your recovery parachute, not as an “update while keeping Linux” path.
+
+**Can I take normal Android OTAs?**  
+Risky. OTAs rewrite the inactive slot and can overwrite `boot_b` / fight A/B dual-boot even if they leave the custom GPT alone. Turn system updates off if you care about Debian.
+
+**Why not Skyward dual-boot?**  
+Skyward swaps `boot` / `init_boot` but keeps Android’s `vendor_boot`, `dtbo`, and `super`. Nero is EFI/GRUB Linux: its “`super.img`” is a FAT ESP (`Y700BOOT`), and the root lives on what stock Nero calls `userdata`. That layout does not fit Skyward’s model, so this kit shrinks Android `userdata` and adds separate Debian partitions instead.
+
+**Do I need a special zip / `debian_esp.img`?**  
+No for the app: pick the **stock Nero zip**. Nero’s `super.img` *is* the ESP; the installer flashes it to `debian_esp` and rewrites GRUB for `PARTLABEL=debian_root`. A pre-patched `debian_esp.img` still works if you have one.
+
+**Why factory-reset Android after the GPT split?**  
+The partition size changed; Android’s userdata filesystem must be recreated to match. Skip that and you get weird storage numbers or a broken data partition. Re-root after the reset.
+
+**Android storage says something like “133 GB of 128 GB”?**  
+UI quirk after the shrink. Trust the GPT / `userdata` size you chose, not the Settings summary, until you’ve factory-reset once.
+
+**BOE vs CSOT — blank screen or no touch?**  
+`getprop ro.vendor.display.paneltype`: `1` = BOE, else CSOT. Many BOE units need the **nodp** DTB (installer sets that as default). BOE touch needs `novatek_ts_boe_*.bin` (injected by the app); Nero often only ships CSOT firmware.
+
+**How do I switch OS?**  
+Android → Debian: installer **Reboot to Debian** (or the optional KSU module). Debian → Android: **Reboot to Android** desktop action / `y700-slotctl` (injected on first Debian setup).
+
+**How do I go back to single-boot Android?**  
+Restore stock GPT (from your backup or via Software Fix), `fastboot set_active a`, wipe data. Optionally restore `boot_b` from backup. Software Fix alone is the blunt reliable path.
+
+**Does updating Nero / reflashing Debian wipe Android?**  
+Reflashing only `debian_esp` / `debian_root` / `boot_b` leaves Android `super` and (sized) `userdata` alone. Rewriting the GPT or running Software Fix does not.
+
+**What is still flaky / untested?**  
+USB-C DisplayPort out and stylus behavior vary; treat them as best-effort. Always keep a 9008 recovery package.
+
 ## Troubleshooting
 
 See [notes/TROUBLESHOOT-BOOT.md](notes/TROUBLESHOOT-BOOT.md).
