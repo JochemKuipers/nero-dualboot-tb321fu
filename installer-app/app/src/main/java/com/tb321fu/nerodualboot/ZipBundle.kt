@@ -13,8 +13,9 @@ object ZipBundle {
     )
 
     private val BOOT_NAMES = listOf("boot.img", "boot_b.img")
+    // Nero ships the FAT ESP as super.img; prefer an already-patched debian_esp if present.
     private val ESP_NAMES = listOf(
-        "debian_esp-fix.img", "debian_esp.img", "esp.img"
+        "debian_esp-fix.img", "debian_esp.img", "esp.img", "super.img"
     )
     private val ROOT_NAMES = listOf(
         "userdata.raw", "debian_root.img", "userdata.simg", "userdata.img"
@@ -55,9 +56,12 @@ object ZipBundle {
 
         val boot = find(BOOT_NAMES) ?: error("zip missing boot.img")
         val esp = find(ESP_NAMES)
-            ?: error("zip missing debian_esp.img (add the dual-boot ESP image to the zip)")
+            ?: error("zip missing super.img / debian_esp.img (Nero ESP)")
         val root = find(ROOT_NAMES)
             ?: error("zip missing userdata.raw / userdata.simg / debian_root.img")
+        if (esp.name.equals("super.img", ignoreCase = true)) {
+            log("Using Nero super.img as ESP (GRUB will be patched for debian_root on flash)")
+        }
         return Images(boot, esp, root)
     }
 }

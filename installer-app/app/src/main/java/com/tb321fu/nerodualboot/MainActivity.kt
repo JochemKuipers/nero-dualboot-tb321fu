@@ -175,7 +175,7 @@ private fun InstallScreen(
     ) {
         ProbeCard(vm)
         Text(
-            "Debian is not installed yet. Pick a zip that contains boot.img, debian_esp.img, and userdata.raw (or .simg).",
+            "Debian is not installed yet. Pick a stock Nero zip (boot.img, super.img, userdata.simg) — the app patches the ESP for dual-boot.",
             style = MaterialTheme.typography.bodyMedium
         )
 

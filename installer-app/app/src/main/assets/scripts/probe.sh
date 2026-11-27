@@ -32,7 +32,7 @@ boot_img=""
 esp_img=""
 root_img=""
 for f in "$IMGDIR/boot.img" /sdcard/Download/boot.img; do [ -f "$f" ] && boot_img=$f && break; done
-for f in "$IMGDIR/debian_esp.img" "$IMGDIR/debian_esp-fix.img" /sdcard/Download/debian_esp.img; do [ -f "$f" ] && esp_img=$f && break; done
+for f in "$IMGDIR/debian_esp.img" "$IMGDIR/debian_esp-fix.img" "$IMGDIR/super.img" /sdcard/Download/debian_esp.img /sdcard/Download/super.img; do [ -f "$f" ] && esp_img=$f && break; done
 for f in "$IMGDIR/userdata.raw" "$IMGDIR/debian_root.img" "$IMGDIR/userdata.simg" /sdcard/Download/userdata.raw; do
   [ -f "$f" ] && root_img=$f && break
 done

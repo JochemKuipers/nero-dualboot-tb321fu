@@ -9,22 +9,21 @@ Unofficial dual-boot of **stock ZUI Android** (slot A) and **Nero Debian** (slot
 - Download: [Google Drive](https://drive.google.com/file/d/1LChH5eKeH34e56zkGqkU0Khnf54eA38W/view?usp=sharing)
 - Original post: [t.me/haloroms/280](https://t.me/haloroms/280)
 
-This kit does **not** redistribute Nero; grab the zip from the links above, then build `debian_esp.img` from Nero’s FAT `super.img` (see below) and add it to the zip.
+This kit does **not** redistribute Nero; grab the zip from the links above and feed it to the installer app as-is.
 
 ## What you get
 
 | Piece | Role |
 |-------|------|
-| **Installer app** (`installer-app/`) | Rooted APK: pick a zip, set Android size / panel, GPT + flash + inject; then **Reboot to Debian** |
-| **Host tools** | `tools/prepare_debian_esp.sh`, `tools/gpt_split.py` |
+| **Installer app** (`installer-app/`) | Rooted APK: pick stock Nero zip, GPT + flash + GRUB patch + inject; then **Reboot to Debian** |
+| **Host tools** | `tools/gpt_split.py`; optional `tools/prepare_debian_esp.sh` (PC-only flash) |
 | **Debian switcher** | Injected by the app (`y700-slotctl`, Reboot to Android) |
 | **Optional KSU module** | `switchers/android/reboot_to_debian` — slot-B reboot only |
 
 ## Requirements
 
 - TB321FU, unlocked bootloader, rooted Android (KernelSU / Magisk)
-- Nero Debian images (`boot.img`, rootfs as `userdata.raw` or `.simg`)
-- Dual-boot **`debian_esp.img`** built from Nero’s `super.img` (below)
+- Stock Nero zip (`boot.img`, FAT `super.img` ESP, `userdata.simg` / `.raw`)
 - ~32+ GiB free for Debian after you choose Android userdata size
 
 ### Panel
@@ -36,18 +35,6 @@ This kit does **not** redistribute Nero; grab the zip from the links above, then
 
 On many BOE units the working display DTB is **`sm8650-lenovo-tb321fu-nodp.dtb`**.
 
-## Build `debian_esp.img`
-
-Nero’s package ships a FAT ESP as **`super.img`** (label `Y700BOOT`: GRUB + Kirby kernel/DTBs). Stock Nero flashes that over Android `super`. Dual-boot keeps Android `super` and puts a patched copy on `debian_esp` instead:
-
-```bash
-# from the unzipped Nero folder (has boot.img, super.img, userdata.simg):
-./tools/prepare_debian_esp.sh /path/to/Nero/super.img debian_esp.img
-# then zip boot.img + debian_esp.img + userdata.simg (or .raw) together
-```
-
-The script rewrites GRUB to `root=PARTLABEL=debian_root`, adds BOE / BOE-nodp / CSOT entries, and pads to 288 MiB (override with `ESP_MIB=`). Needs `sudo` for the loop mount.
-
 ## Quick path (installer app)
 
 1. Build and install the app:
@@ -58,11 +45,13 @@ The script rewrites GRUB to `root=PARTLABEL=debian_root`, adds BOE / BOE-nodp / 
    adb install -r app/build/outputs/apk/debug/app-debug.apk
    ```
 
-2. Make a zip that contains:
+2. Put the **stock Nero zip** on the tablet (no PC prep). It must contain:
 
    - `boot.img`
-   - `debian_esp.img` (from `prepare_debian_esp.sh` above)
-   - `userdata.raw` **or** `userdata.simg` **or** `debian_root.img`
+   - `super.img` (Nero’s FAT ESP — the app flashes it to `debian_esp` and rewrites GRUB for `PARTLABEL=debian_root`)
+   - `userdata.simg` **or** `userdata.raw` **or** `debian_root.img`
+
+   A pre-patched `debian_esp.img` is also accepted if you prefer.
 
 3. On the tablet (rooted): open **Nero Dual Boot** → grant root → select the zip → set Android GiB / panel → **Install**.
 
@@ -83,7 +72,7 @@ python3 tools/gpt_split.py primary.bin backup.bin new_primary.bin new_backup.bin
 # Write new_* back to /dev/block/sda (4096-byte blocks), then flash images.
 ```
 
-See `flash_slot_b.sh` / `reflash_debian_root.sh` for example flash flows (edit paths).
+For host flash, build ESP with `./tools/prepare_debian_esp.sh Nero/super.img debian_esp.img` (the app does this on-device). See `flash_slot_b.sh` / `reflash_debian_root.sh`.
 
 ## Layout after split
 

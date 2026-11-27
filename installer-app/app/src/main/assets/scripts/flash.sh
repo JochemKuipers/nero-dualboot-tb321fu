@@ -1,6 +1,7 @@
 #!/system/bin/sh
 # Flash Nero images into slot-B / debian partitions.
 # Env: BOOT_IMG ESP_IMG ROOT_IMG CONFIRM=YES PANEL=BOE|CSOT
+# ESP_IMG may be Nero's stock FAT super.img — GRUB is rewritten for PARTLABEL=debian_root.
 MODDIR="${MODDIR:-/data/adb/nero_dualboot}"
 . "$MODDIR/scripts/common.sh"
 require_root
@@ -26,38 +27,64 @@ log "Flashing debian_esp from $ESP_IMG..."
 dd if="$ESP_IMG" of="$BYNAME/debian_esp" bs=4M status=none || die "debian_esp flash failed"
 sync
 
-# Patch GRUB default for panel on mounted ESP
+# Dual-boot GRUB: PARTLABEL=debian_root (+ panel default). Works for stock Nero super.img too.
 MNT="$WORKDIR/mnt_esp"
 mkdir -p "$MNT"
 umount "$MNT" 2>/dev/null || true
 if mount -t vfat "$BYNAME/debian_esp" "$MNT" 2>/dev/null || mount "$BYNAME/debian_esp" "$MNT"; then
-  GRUB="$MNT/boot/grub/grub.cfg"
-  if [ -f "$GRUB" ]; then
-    case "$PANEL" in
-      BOE)
-        # Prefer nodp BOE entry if present; set default index of nodp if we can find it
-        if grep -q "sm8650-lenovo-tb321fu-nodp.dtb" "$GRUB"; then
-          # rewrite default to first nodp PARTLABEL entry — simplest: set default=1 when entry 0 is non-nodp
-          if grep -n "nodp" "$GRUB" | head -1 | grep -q .; then
-            sed -i 's/^set default=.*/set default=1/' "$GRUB" 2>/dev/null \
-              || log "warn: could not sed grub default"
-          fi
-          log "ESP GRUB: panel=BOE (nodp preferred)"
-        fi
-        ;;
-      CSOT)
-        if grep -q "csot" "$GRUB"; then
-          sed -i 's/^set default=.*/set default=0/' "$GRUB" 2>/dev/null || true
-          log "ESP GRUB: panel=CSOT"
-        else
-          log "warn: CSOT panel but GRUB may be BOE-only — boot menu may need manual DTB"
-        fi
-        ;;
-    esac
-  fi
+  GRUB_DIR="$MNT/boot/grub"
+  mkdir -p "$GRUB_DIR" "$MNT/EFI/BOOT"
+  case "$PANEL" in
+    CSOT) DEF=3 ;; # CSOT PARTLABEL entry below
+    *) DEF=1 ;;    # BOE nodp PARTLABEL
+  esac
+  cat > "$GRUB_DIR/grub.cfg" <<EOF
+set timeout_style=menu
+set timeout=8
+set default=$DEF
+set gfxpayload=keep
+
+menuentry 'Debian - BOE + ESP kernel + PARTLABEL' {
+    devicetree /dtb/sm8650-lenovo-tb321fu.dtb
+    linux /Image-kirby-snap root=PARTLABEL=debian_root rootfstype=ext4 ro rootwait console=tty0 earlycon=efifb keep_bootcon loglevel=8 efi=novamap fbcon=map:0 fbcon=nodefer swiotlb=8192
+    initrd /initramfs-kirby-snap.img
+}
+
+menuentry 'Debian - BOE nodp + ESP kernel + PARTLABEL' {
+    devicetree /dtb/sm8650-lenovo-tb321fu-nodp.dtb
+    linux /Image-kirby-snap root=PARTLABEL=debian_root rootfstype=ext4 ro rootwait console=tty0 earlycon=efifb keep_bootcon loglevel=8 efi=novamap fbcon=map:0 fbcon=nodefer swiotlb=8192
+    initrd /initramfs-kirby-snap.img
+}
+
+menuentry 'Debian - BOE + rootfs kernel + PARTLABEL' {
+    devicetree /dtb/sm8650-lenovo-tb321fu.dtb
+    insmod part_gpt
+    insmod ext2
+    insmod search_part_label
+    search --no-floppy --part-label --set=kirbyroot debian_root
+    linux (\$kirbyroot)/boot/Image-kirby-integrated root=PARTLABEL=debian_root rootfstype=ext4 ro rootwait console=tty0 earlycon=efifb keep_bootcon loglevel=8 efi=novamap fbcon=map:0 fbcon=nodefer swiotlb=8192 kirby.rtc_offset=1
+    initrd /initramfs-kirby-snap.img
+}
+
+menuentry 'Debian - CSOT + ESP kernel + PARTLABEL' {
+    devicetree /dtb/csot-kirby-integrated.dtb
+    linux /Image-kirby-snap root=PARTLABEL=debian_root rootfstype=ext4 ro rootwait console=tty0 earlycon=efifb keep_bootcon loglevel=8 efi=novamap fbcon=map:0 fbcon=nodefer swiotlb=8192
+    initrd /initramfs-kirby-snap.img
+}
+
+menuentry 'Debian - BOE nodp + stock Nero UUID (fallback)' {
+    devicetree /dtb/sm8650-lenovo-tb321fu-nodp.dtb
+    linux /Image-kirby-snap root=UUID=7993d2e3-3180-41e6-adba-627919c458ee rootfstype=ext4 ro rootwait console=tty0 loglevel=8 efi=novamap
+    initrd /initramfs-kirby-snap.img
+}
+EOF
+  # Unquoted heredoc expands $DEF; escape \$kirbyroot so GRUB sees $kirbyroot
+  echo 'configfile /boot/grub/grub.cfg' > "$MNT/EFI/BOOT/grub.cfg"
+  sync
   umount "$MNT" || die "umount esp failed"
+  log "ESP GRUB: dual-boot PARTLABEL (panel=$PANEL default=$DEF)"
 else
-  log "warn: could not mount debian_esp to patch GRUB"
+  die "could not mount debian_esp to write dual-boot GRUB"
 fi
 
 log "Flashing debian_root from $ROOT_IMG (slow)..."

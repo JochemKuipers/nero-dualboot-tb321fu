@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Build dual-boot debian_esp.img from Nero's FAT "super.img" (label Y700BOOT).
-# Nero flashes that ESP to Android's super; we keep Android super and put this
-# on debian_esp instead, with GRUB rooted on PARTLABEL=debian_root.
+# Optional PC helper: build debian_esp.img from Nero's FAT "super.img".
+# The installer app does the same GRUB rewrite on-device from stock Nero zips —
+# you only need this for host-only fastboot flows (flash_slot_b.sh).
 #
 # Usage:
 #   ./tools/prepare_debian_esp.sh /path/to/Nero/super.img [out/debian_esp.img]
