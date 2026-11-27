@@ -1,0 +1,26 @@
+#!/bin/sh
+# Hand next boot back to Android (slot A), then reboot.
+set -e
+DRY=0
+if [ "${1:-}" = "--dry-run" ]; then
+  DRY=1
+fi
+SLOTCTL="${Y700_SLOTCTL:-/usr/local/sbin/y700-slotctl}"
+if [ ! -x "$SLOTCTL" ]; then
+  echo "reboot-to-android: missing qboot/slot helper at $SLOTCTL" >&2
+  exit 1
+fi
+if [ "$DRY" = 1 ]; then
+  echo "dry-run: would run: $SLOTCTL to-android ; systemctl reboot"
+  echo "dry-run: target slot A"
+  exit 0
+fi
+if [ "$(id -u)" -eq 0 ]; then
+  "$SLOTCTL" to-android
+elif sudo -n "$SLOTCTL" to-android; then
+  :
+else
+  pkexec "$SLOTCTL" to-android
+fi
+sync
+systemctl reboot

@@ -1,0 +1,11 @@
+[Unit]
+Description=Mark TB321FU slot B (Debian) boot successful
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/y700-slotctl mark-success
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

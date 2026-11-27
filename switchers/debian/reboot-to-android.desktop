@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Reboot to Android
+Comment=Switch next boot to Android (slot A) and reboot
+Exec=/usr/local/bin/reboot-to-android
+Icon=phone
+Terminal=false
+Categories=System;
+Keywords=dualboot;android;slot;

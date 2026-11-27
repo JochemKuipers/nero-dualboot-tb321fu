@@ -1,0 +1,35 @@
+# Private / huge (never share)
+backup/
+work/
+*.raw
+*.simg
+*.img
+!tests/fixtures/*.bin
+
+# Android / Gradle
+installer-app/local.properties
+installer-app/.gradle/
+installer-app/.kotlin/
+installer-app/**/build/
+installer-app/captures/
+*.apk
+*.ap_
+*.dex
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*~
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Packed modules
+switchers/android/*.zip
+*.zip
+!docs/**

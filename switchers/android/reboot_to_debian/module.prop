@@ -1,0 +1,6 @@
+id=reboot_to_debian
+name=Reboot to Debian
+version=1.0
+versionCode=1
+author=dualboot-nero
+description=TB321FU dual boot: switch to slot B (Nero Debian) and reboot.
