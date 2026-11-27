@@ -2,7 +2,9 @@
 
 Unofficial dual-boot of **stock ZUI Android** (slot A) and **Nero Debian** (slot B) by shrinking `userdata` and adding `debian_esp` + `debian_root`. Android’s `super` is not replaced.
 
-> **Risk:** rewrites the GPT and erases Android user data when you split. Keep a full stock backup and a working **Lenovo Software Fix / 9008** path before you start.
+> **Brick / data-loss risk:** This rewrites the GPT, shrinks `userdata`, and flashes boot/ESP/root images. A bad flash, wrong panel choice, interrupted write, or buggy script can soft-brick the tablet, wipe Android data, or leave Debian unbootable. Keep a full stock backup and a working **Lenovo Software Fix / 9008 (EDL)** recovery path **before** you start. You are solely responsible for what happens to your device.
+>
+> **AI disclosure:** Large parts of this kit (installer app, scripts, docs) were written or edited with AI assistance. Treat it as experimental community tooling, not a vendor-supported product. Read the scripts, verify on your own hardware, and do not assume every path has been tested on every panel or firmware.
 
 ## Nero image
 
